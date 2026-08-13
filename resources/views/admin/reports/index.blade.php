@@ -4,7 +4,7 @@
     </x-slot>
 
     {{-- ====== KARTU STATISTIK ====== --}}
-    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6">
         <div class="stat-card">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg" style="background:rgba(16,185,129,.12);color:#34d399;">

@@ -49,7 +49,7 @@
                                 </div>
                             </div>
                         @else
-                            <div class="d-flex gap-2 align-items-end" style="max-width:85%;">
+                            <div class="d-flex gap-2 align-items-end" style="max-width:min(85%, 560px);">
                                 <div class="chat-avatar">
                                     {{ strtoupper(substr($message->sender->name ?? 'A24', 0, 1)) }}
                                 </div>
@@ -77,9 +77,9 @@
                     <form action="{{ route('consultations.message', $consultation) }}" method="POST" class="mt-2">
                         @csrf
                         <div class="d-flex gap-2 align-items-center">
-                            <input type="text" name="message" class="form-control"
+                            <input type="text" name="message" class="form-control flex-grow-1"
                                    placeholder="Ketik pesan Anda..." required>
-                            <button type="submit" class="btn-theme" style="padding:12px 20px;">
+                            <button type="submit" class="btn-theme" style="padding:12px 18px; flex-shrink:0;">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
                         </div>

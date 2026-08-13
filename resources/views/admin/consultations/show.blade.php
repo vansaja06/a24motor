@@ -31,7 +31,7 @@
                         @php
                             $isMine = $message->sender_id == Auth::id();
                         @endphp
-                        <div class="max-w-xs rounded-2xl px-4 py-2 {{ $isMine ? 'text-white' : 'text-main' }}"
+                        <div class="max-w-[85%] sm:max-w-md rounded-2xl px-4 py-2 {{ $isMine ? 'text-white' : 'text-main' }}"
                              style="{{ $isMine ? 'background:var(--gradient-primary);' : 'background:rgba(255,255,255,.04);border:1px solid var(--dark-border);' }}">
                             <p class="text-sm">{{ $message->message }}</p>
                             <p class="text-xs {{ $isMine ? 'opacity-70' : 'text-dim' }} mt-1">

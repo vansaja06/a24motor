@@ -1,28 +1,27 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Verify Your Email Address') }}</div>
+@section('title', 'Verifikasi Email - A24 MOTOCARE')
+@section('subtitle', 'Konfirmasi alamat email Anda')
 
-                <div class="card-body">
-                    @if (session('resent'))
-                        <div class="alert alert-success" role="alert">
-                            {{ __('A fresh verification link has been sent to your email address.') }}
-                        </div>
-                    @endif
-
-                    {{ __('Before proceeding, please check your email for a verification link.') }}
-                    {{ __('If you did not receive the email') }},
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
-                    </form>
-                </div>
-            </div>
+@section('card')
+    @if (session('resent'))
+        <div class="alert-custom alert-success-custom">
+            <i class="fas fa-check-circle"></i>Link verifikasi baru telah dikirim ke email Anda.
         </div>
+    @endif
+
+    <div class="auth-info">
+        Sebelum melanjutkan, silakan cek email Anda untuk link verifikasi.
+        Jika Anda tidak menerima email,
+        <form method="POST" action="{{ route('verification.send') }}" class="d-inline">
+            @csrf
+            <button type="submit" class="auth-info" style="background:none;border:none;color:var(--primary-light);font-weight:600;text-decoration:underline;padding:0;display:inline;">
+                klik di sini untuk mengirim ulang
+            </button>.
+        </form>
     </div>
-</div>
+
+    <div class="auth-footer">
+        <p>Sudah terverifikasi? <a href="{{ route('login') }}">Kembali ke Login</a></p>
+    </div>
 @endsection

@@ -365,6 +365,7 @@
         .theme-table tbody tr:hover { background: rgba(168, 85, 247, 0.015); }
         .theme-table tbody tr:last-child td { border-bottom: none; }
         .theme-table .cell-label { color: var(--text-muted); font-size: .78rem; }
+        .theme-table td, .theme-table th { overflow-wrap: break-word; }
 
         /* ============ ALERT ============ */
         .alert-theme {
@@ -550,7 +551,12 @@
             display: flex; flex-direction: column; gap: 16px;
             max-height: 460px; overflow-y: auto; padding: 8px 4px 16px;
         }
-        .chat-bubble { max-width: 78%; padding: 14px 18px; border-radius: 20px; font-size: .9rem; line-height: 1.55; }
+        .chat-bubble {
+            max-width: min(78%, 520px);
+            padding: 14px 18px; border-radius: 20px;
+            font-size: .9rem; line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
         .chat-mine {
             align-self: flex-end; background: var(--gradient-primary); color: #fff;
             border-bottom-right-radius: 6px;
@@ -684,6 +690,31 @@
         }
         .footer .text-muted { color: var(--text-muted); font-size: 0.85rem; }
 
+        /* ============ MOBILE NAV PANEL ============ */
+        .mobile-nav-panel {
+            background: rgba(8, 8, 14, 0.96);
+            backdrop-filter: blur(28px) saturate(1.6);
+            -webkit-backdrop-filter: blur(28px) saturate(1.6);
+            border: 1px solid rgba(168, 85, 247, 0.10);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), var(--shadow-glow);
+            max-height: calc(100vh - 110px);
+            overflow-y: auto;
+        }
+        .mobile-nav-panel .nav-link {
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: .9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mobile-nav-panel .nav-link:hover,
+        .mobile-nav-panel .nav-link.active {
+            background: rgba(168, 85, 247, 0.06);
+        }
+
         @media (max-width: 768px) {
             .page-shell { padding: 120px 0 60px; }
             .welcome-card { padding: 32px 24px; }
@@ -693,6 +724,19 @@
             .stat-card .number { font-size: 1.7rem; }
             .glass-card { padding: 24px 20px; }
             .page-title { font-size: 1.3rem; }
+        }
+
+        @media (max-width: 480px) {
+            .navbar-app { padding: 12px 0; }
+            .page-shell { padding: 100px 0 48px; }
+            .page-title { font-size: 1.1rem; gap: 12px; }
+            .page-title .title-icon { width: 44px; height: 44px; flex-basis: 44px; font-size: 1.05rem; }
+            .stat-card { padding: 24px 20px; }
+            .stat-card .number { font-size: 1.45rem; }
+            .action-card { padding: 22px 14px; }
+            .vehicle-card { padding: 22px 18px; }
+            .chat-bubble { max-width: 90%; }
+            .section-tag { font-size: .55rem; letter-spacing: 1.6px; }
         }
     </style>
 </head>
@@ -767,43 +811,44 @@
             </div>
 
             <div class="collapse d-lg-none mt-3" id="mobileNav">
-                <ul class="nav flex-column gap-2">
-                    <li class="nav-item">
-                        <a href="{{ route('dashboard') }}" class="nav-link px-0 {{ $nav('dashboard') }}">
-                            <i class="fas fa-home me-1"></i>Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('vehicles.index') }}" class="nav-link px-0 {{ $nav('vehicles') }}">
-                            <i class="fas fa-motorcycle me-1"></i>Kendaraan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('booking.create') }}" class="nav-link px-0 {{ $nav('booking') }}">
-                            <i class="fas fa-calendar-plus me-1"></i>Booking
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('consultations.index') }}" class="nav-link px-0 {{ $nav('consultations') }}">
-                            <i class="fas fa-comments me-1"></i>Konsultasi
-                        </a>
-                    </li>
-                    @if(Auth::check() && Auth::user()->isAdmin())
+                <div class="mobile-nav-panel">
+                    <ul class="nav flex-column gap-1">
                         <li class="nav-item">
-                            <a href="{{ route('admin.dashboard') }}" class="nav-link px-0">
-                                <i class="fas fa-shield-halved me-1"></i>Admin Panel
+                            <a href="{{ route('dashboard') }}" class="nav-link {{ $nav('dashboard') }}">
+                                <i class="fas fa-home"></i>Dashboard
                             </a>
                         </li>
-                    @endif
-                    <li class="nav-item">
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn-outline-purple w-100 text-start">
-                                <i class="fas fa-sign-out-alt me-1"></i>Logout
-                            </button>
-                        </form>
-                    </li>
-                </ul>
+                        <li class="nav-item">
+                            <a href="{{ route('vehicles.index') }}" class="nav-link {{ $nav('vehicles') }}">
+                                <i class="fas fa-motorcycle"></i>Kendaraan
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('booking.create') }}" class="nav-link {{ $nav('booking') }}">
+                                <i class="fas fa-calendar-plus"></i>Booking
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('consultations.index') }}" class="nav-link {{ $nav('consultations') }}">
+                                <i class="fas fa-comments"></i>Konsultasi
+                            </a>
+                        </li>
+                        @if(Auth::check() && Auth::user()->isAdmin())
+                            <li class="nav-item">
+                                <a href="{{ route('admin.dashboard') }}" class="nav-link">
+                                    <i class="fas fa-shield-halved"></i>Admin Panel
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                    <hr class="my-3" style="border-color:var(--dark-border);opacity:1;">
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn-outline-purple w-100 text-center">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </nav>

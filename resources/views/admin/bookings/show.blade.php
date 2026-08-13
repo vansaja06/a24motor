@@ -13,7 +13,7 @@
             <h4 class="text-lg font-bold mb-4 text-main">
                 <i class="fa-solid fa-circle-info grad-text mr-2"></i>Informasi Booking
             </h4>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <p class="text-sm text-sub">User</p>
                     <p class="font-semibold text-main">{{ $booking->user->name }}</p>

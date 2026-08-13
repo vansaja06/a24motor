@@ -4,7 +4,7 @@
     </x-slot>
 
     {{-- ======== KARTU UTAMA ======== --}}
-    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6">
         <div class="stat-card">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg" style="background:rgba(16,185,129,.1);color:#34d399;">
@@ -52,7 +52,7 @@
     </div>
 
     {{-- ======== KARTU GRADIENT ======== --}}
-    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6">
         <div class="rounded-2xl p-5 relative overflow-hidden text-white" style="background:var(--gradient-primary);">
             <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-2xl"></div>
             <div class="flex items-center justify-between mb-2">
@@ -185,7 +185,7 @@
                             <p class="text-sm font-semibold text-main">{{ $review->user->name }}</p>
                             <span class="text-xs" style="color:#fbbf24;">
                                 @for($i = 1; $i <= 5; $i++)
-                                    <i class="fa-solid {{ $i <= $review->rating ? 'fa-star' : 'fa-star' }}" style="{{ $i <= $review->rating ? '' : 'opacity:.2' }}"></i>
+                                    <i class="fa-solid fa-star" style="{{ $i <= $review->rating ? '' : 'opacity:.2' }}"></i>
                                 @endfor
                             </span>
                         </div>
