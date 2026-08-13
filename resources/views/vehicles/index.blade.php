@@ -1,84 +1,83 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Data Kendaraan') }}
-            </h2>
-            <a href="{{ route('vehicles.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg">
-                + Tambah Kendaraan
-            </a>
+@extends('User.layouts.app')
+
+@section('content')
+    @php $pageTitle = 'Data Kendaraan'; @endphp
+
+    <div class="page-header">
+        <div class="page-title">
+            <div class="title-icon"><i class="fas fa-motorcycle"></i></div>
+            <div>
+                Data Kendaraan
+                <small>Kelola kendaraan Anda untuk booking servis</small>
+            </div>
         </div>
-    </x-slot>
+        <a href="{{ route('vehicles.create') }}" class="btn-theme">
+            <i class="fas fa-plus"></i> Tambah Kendaraan
+        </a>
+    </div>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    @if(session('success'))
+        <div class="alert-theme">
+            <i class="fas fa-circle-check"></i>{{ session('success') }}
+        </div>
+    @endif
 
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                    {{ session('success') }}
-                </div>
-            @endif
+    @if($vehicles->isEmpty())
+        <div class="glass-card">
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-motorcycle"></i></div>
+                <h5>Belum Ada Kendaraan</h5>
+                <p>Tambahkan kendaraan pertama Anda untuk mulai melakukan booking servis.</p>
+                <a href="{{ route('vehicles.create') }}" class="btn-theme">
+                    <i class="fas fa-plus"></i> Tambah Kendaraan
+                </a>
+            </div>
+        </div>
+    @else
+        <div class="row g-4">
+            @foreach($vehicles as $vehicle)
+                <div class="col-md-6 col-lg-4">
+                    <div class="vehicle-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="vc-icon"><i class="fas fa-motorcycle"></i></div>
+                        </div>
+                        <h5>{{ $vehicle->brand }} {{ $vehicle->model }}</h5>
+                        <span class="vc-plate">{{ $vehicle->plate_number }}</span>
 
-            @if($vehicles->isEmpty())
-                <div class="bg-white dark:bg-gray-800 p-10 rounded-lg shadow text-center">
-                    <i class="fas fa-car text-6xl text-gray-400 mb-4"></i>
-                    <h3 class="text-xl font-bold text-gray-600 dark:text-gray-300">Belum Ada Kendaraan</h3>
-                    <p class="text-gray-500 dark:text-gray-400">Tambahkan kendaraan pertama Anda untuk mulai booking.</p>
-                    <a href="{{ route('vehicles.create') }}" class="inline-block mt-4 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg">
-                        Tambah Kendaraan
-                    </a>
-                </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($vehicles as $vehicle)
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-                            <div class="p-6">
-                                <div class="flex items-center gap-4 mb-4">
-                                    <div class="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-full">
-                                        <i class="fas fa-car text-2xl text-purple-600 dark:text-purple-400"></i>
-                                    </div>
-                                    <div>
-                                        <h5 class="text-lg font-bold">{{ $vehicle->brand }} {{ $vehicle->model }}</h5>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $vehicle->plate_number }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2 text-sm">
-                                    <div>
-                                        <span class="text-gray-500 dark:text-gray-400">Tahun</span>
-                                        <p class="font-semibold">{{ $vehicle->year }}</p>
-                                    </div>
-                                    <div>
-                                        <span class="text-gray-500 dark:text-gray-400">Transmisi</span>
-                                        <p class="font-semibold">{{ ucfirst($vehicle->transmission ?? '-') }}</p>
-                                    </div>
-                                    <div>
-                                        <span class="text-gray-500 dark:text-gray-400">CC</span>
-                                        <p class="font-semibold">{{ $vehicle->engine_cc ?? '-' }}</p>
-                                    </div>
-                                    <div>
-                                        <span class="text-gray-500 dark:text-gray-400">Warna</span>
-                                        <p class="font-semibold">{{ $vehicle->color ?? '-' }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex justify-end gap-2 mt-4 pt-4 border-t dark:border-gray-700">
-                                    <a href="{{ route('vehicles.edit', $vehicle) }}" class="text-blue-600 hover:text-blue-800">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <form action="{{ route('vehicles.destroy', $vehicle) }}" method="POST" onsubmit="return confirm('Yakin hapus kendaraan ini?')">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </div>
+                        <div class="vc-spec">
+                            <div>
+                                <div class="spec-label">Tahun</div>
+                                <div class="spec-value">{{ $vehicle->year }}</div>
+                            </div>
+                            <div>
+                                <div class="spec-label">Transmisi</div>
+                                <div class="spec-value">{{ ucfirst($vehicle->transmission ?? '-') }}</div>
+                            </div>
+                            <div>
+                                <div class="spec-label">CC Mesin</div>
+                                <div class="spec-value">{{ $vehicle->engine_cc ?? '-' }}</div>
+                            </div>
+                            <div>
+                                <div class="spec-label">Warna</div>
+                                <div class="spec-value">{{ $vehicle->color ?? '-' }}</div>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-            @endif
 
+                        <div class="vc-actions">
+                            <a href="{{ route('vehicles.edit', $vehicle) }}" class="vc-action-btn edit" title="Edit">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                            <form action="{{ route('vehicles.destroy', $vehicle) }}" method="POST"
+                                  onsubmit="return confirm('Yakin ingin menghapus kendaraan ini?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="vc-action-btn trash" title="Hapus">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
-    </div>
-</x-app-layout>
+    @endif
+@endsection

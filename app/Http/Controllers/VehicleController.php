@@ -8,11 +8,6 @@ use Illuminate\Support\Facades\Auth;
 
 class VehicleController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
     public function index()
     {
         $vehicles = Auth::user()->vehicles;
@@ -31,7 +26,7 @@ class VehicleController extends Controller
             'model' => 'required|string|max:50',
             'year' => 'required|integer|min:1980|max:' . date('Y'),
             'plate_number' => 'required|string|max:20|unique:vehicles',
-            'engine_cc' => 'nullable|integer',
+            'engine_cc' => 'nullable|integer|min:50|max:2000',
             'color' => 'nullable|string|max:30',
             'transmission' => 'nullable|in:manual,automatic,cvt',
         ]);
@@ -69,7 +64,7 @@ class VehicleController extends Controller
             'model' => 'required|string|max:50',
             'year' => 'required|integer|min:1980|max:' . date('Y'),
             'plate_number' => 'required|string|max:20|unique:vehicles,plate_number,' . $vehicle->id,
-            'engine_cc' => 'nullable|integer',
+            'engine_cc' => 'nullable|integer|min:50|max:2000',
             'color' => 'nullable|string|max:30',
             'transmission' => 'nullable|in:manual,automatic,cvt',
         ]);

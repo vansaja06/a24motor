@@ -100,25 +100,36 @@
                 <h4 class="text-lg font-bold mb-4 text-main">
                     <i class="fa-solid fa-list-check grad-text mr-2"></i>Update Progress
                 </h4>
-                <form action="{{ route('admin.bookings.progress', $booking) }}" method="POST">
+                <form action="{{ route('admin.bookings.progress', $booking) }}" method="POST"
+                      x-data="{ status: '' }">
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="label-app">Status Progress</label>
-                            <select name="status" class="input-app" required>
+                            <select name="status" x-model="status" class="input-app" required>
+                                <option value="">Pilih Status</option>
                                 <option value="pending">Pending</option>
                                 <option value="on_progress">On Progress</option>
                                 <option value="checking">Checking</option>
                                 <option value="repairing">Repairing</option>
                                 <option value="cleaning">Cleaning</option>
                                 <option value="done">Done</option>
-                                <option value="ready">Ready</option>
                             </select>
                         </div>
                         <div>
                             <label class="label-app">Deskripsi</label>
                             <input type="text" name="description" class="input-app" placeholder="Deskripsi progress...">
                         </div>
+                    </div>
+                    <div x-show="status === 'done'" x-cloak class="mt-4">
+                        <label class="label-app">Biaya Servis (Biaya Aktual)</label>
+                        <input type="number" name="actual_cost" step="0.01" min="0"
+                               value="{{ $booking->service->price }}"
+                               class="input-app" placeholder="Biaya aktual servis...">
+                        <p class="text-dim text-xs mt-1">
+                            <i class="fa-solid fa-hand-holding-dollar mr-1"></i>Pembayaran dilakukan langsung di tempat.
+                            Pendapatan akan otomatis masuk ke laporan saat status selesai.
+                        </p>
                     </div>
                     <button type="submit" class="btn btn-grad btn-sm mt-4">
                         <i class="fa-solid fa-floppy-disk"></i> Update Progress

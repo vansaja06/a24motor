@@ -1,68 +1,106 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Detail Konsultasi') }}
-            </h2>
-            <a href="{{ route('consultations.index') }}" class="text-purple-600 hover:text-purple-900">
-                <i class="fas fa-arrow-left"></i> Kembali
-            </a>
+@extends('User.layouts.app')
+
+@section('content')
+    @php $pageTitle = 'Detail Konsultasi'; @endphp
+
+    <div class="page-header">
+        <div class="page-title">
+            <div class="title-icon"><i class="fas fa-comments"></i></div>
+            <div>
+                Detail Konsultasi
+                <small>{{ $consultation->created_at->format('d/m/Y H:i') }}</small>
+            </div>
         </div>
-    </x-slot>
+        <a href="{{ route('consultations.index') }}" class="btn-ghost">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
+    </div>
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+    @if(session('success'))
+        <div class="alert-theme">
+            <i class="fas fa-circle-check"></i>{{ session('success') }}
+        </div>
+    @endif
 
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-
-                    <!-- Header -->
-                    <div class="flex justify-between items-center mb-4">
-                        <h4 class="text-lg font-bold">{{ $consultation->subject }}</h4>
-                        <span class="px-2 py-1 rounded-full text-xs font-semibold
-                            @if($consultation->status == 'open') bg-green-100 text-green-800
-                            @elseif($consultation->status == 'waiting') bg-yellow-100 text-yellow-800
-                            @else bg-gray-100 text-gray-800 @endif">
-                            {{ ucfirst($consultation->status) }}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+                    <div>
+                        <h4 class="card-title mb-1">{{ $consultation->subject }}</h4>
+                        <span class="badge-status badge-{{ $consultation->status }}">
+                            <span class="dot"></span>{{ ucfirst($consultation->status) }}
                         </span>
                     </div>
+                    <div class="text-end">
+                        <div class="cell-label">Percakapan</div>
+                        <small class="mono text-gradient fw-bold">{{ $messages->count() }} pesan</small>
+                    </div>
+                </div>
 
-                    <!-- Messages -->
-                    <div class="space-y-4 max-h-96 overflow-y-auto mb-4">
-                        @foreach($messages as $message)
-                            <div class="flex {{ $message->sender_id == Auth::id() ? 'justify-end' : 'justify-start' }}">
-                                <div class="max-w-xs {{ $message->sender_id == Auth::id() ? 'bg-purple-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100' }} rounded-lg px-4 py-2">
-                                    <p class="text-sm">{{ $message->message }}</p>
-                                    <p class="text-xs {{ $message->sender_id == Auth::id() ? 'text-purple-200' : 'text-gray-500' }} mt-1">
-                                        {{ $message->sender->name }} • {{ $message->created_at->format('d/m/Y H:i') }}
-                                    </p>
+                <div class="chat-box" id="chatBox">
+                    @forelse($messages as $message)
+                        @if($message->sender_id == Auth::id())
+                            <div class="chat-bubble chat-mine">
+                                {{ $message->message }}
+                                <div class="chat-meta justify-content-end">
+                                    <span>{{ $message->created_at->format('d/m/Y H:i') }}</span>
                                 </div>
                             </div>
-                        @endforeach
-                    </div>
+                        @else
+                            <div class="d-flex gap-2 align-items-end" style="max-width:85%;">
+                                <div class="chat-avatar">
+                                    {{ strtoupper(substr($message->sender->name ?? 'A24', 0, 1)) }}
+                                </div>
+                                <div class="chat-bubble chat-theirs">
+                                    {{ $message->message }}
+                                    <div class="chat-meta">
+                                        <span>{{ $message->sender->name ?? 'Service Advisor' }}</span>
+                                        <span>•</span>
+                                        <span>{{ $message->created_at->format('d/m/Y H:i') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    @empty
+                        <div class="empty-state py-4">
+                            <div class="empty-icon"><i class="fas fa-comment-slash"></i></div>
+                            <h5>Belum Ada Pesan</h5>
+                            <p>Mulai percakapan dengan mengirim pesan pertama Anda.</p>
+                        </div>
+                    @endforelse
+                </div>
 
-                    <!-- Form Kirim Pesan -->
-                    @if($consultation->status != 'closed')
-                        <form action="{{ route('consultations.message', $consultation) }}" method="POST" class="flex gap-2">
-                            @csrf
-                            <input type="text" name="message" class="flex-1 rounded-lg border-gray-300 dark:border-gray-700 dark:bg-gray-900" placeholder="Ketik pesan..." required>
-                            <button type="submit" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg">
+                <!-- Form Kirim Pesan -->
+                @if($consultation->status != 'closed')
+                    <form action="{{ route('consultations.message', $consultation) }}" method="POST" class="mt-2">
+                        @csrf
+                        <div class="d-flex gap-2 align-items-center">
+                            <input type="text" name="message" class="form-control"
+                                   placeholder="Ketik pesan Anda..." required>
+                            <button type="submit" class="btn-theme" style="padding:12px 20px;">
                                 <i class="fas fa-paper-plane"></i>
                             </button>
-                        </form>
-                    @else
-                        <p class="text-gray-500 text-sm">Konsultasi ini sudah ditutup.</p>
-                    @endif
-
-                </div>
+                        </div>
+                    </form>
+                @else
+                    <div class="d-flex align-items-center gap-2 mt-2 p-3 rounded-4"
+                         style="background: rgba(156,163,175,.05); border:1px solid rgba(156,163,175,.12);">
+                        <i class="fas fa-lock text-muted"></i>
+                        <small class="text-muted">Konsultasi ini telah ditutup.</small>
+                    </div>
+                @endif
             </div>
-
         </div>
     </div>
-</x-app-layout>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const chatBox = document.getElementById('chatBox');
+            if (chatBox) {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        });
+    </script>
+@endsection

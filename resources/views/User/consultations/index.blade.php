@@ -1,59 +1,81 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Konsultasi Service Advisor') }}
-            </h2>
-            <a href="{{ route('consultations.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg">
-                + Konsultasi Baru
-            </a>
+@extends('User.layouts.app')
+
+@section('content')
+    @php $pageTitle = 'Konsultasi'; @endphp
+
+    <div class="page-header">
+        <div class="page-title">
+            <div class="title-icon"><i class="fas fa-comments"></i></div>
+            <div>
+                Konsultasi Service Advisor
+                <small>Tanya-tanya seputar servis kendaraan Anda</small>
+            </div>
         </div>
-    </x-slot>
+        <a href="{{ route('consultations.create') }}" class="btn-theme">
+            <i class="fas fa-plus"></i> Konsultasi Baru
+        </a>
+    </div>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    @if(session('success'))
+        <div class="alert-theme">
+            <i class="fas fa-circle-check"></i>{{ session('success') }}
+        </div>
+    @endif
 
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if($consultations->isEmpty())
-                <div class="bg-white dark:bg-gray-800 p-10 rounded-lg shadow text-center">
-                    <i class="fas fa-comments text-6xl text-gray-400 mb-4"></i>
-                    <h3 class="text-xl font-bold text-gray-600 dark:text-gray-300">Belum Ada Konsultasi</h3>
-                    <p class="text-gray-500 dark:text-gray-400">Mulai konsultasi dengan admin untuk informasi servis.</p>
-                    <a href="{{ route('consultations.create') }}" class="inline-block mt-4 bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg">
-                        Konsultasi Sekarang
-                    </a>
-                </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach($consultations as $consultation)
-                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <h5 class="font-bold">{{ $consultation->subject }}</h5>
-                                    <p class="text-sm text-gray-500">{{ $consultation->created_at->diffForHumans() }}</p>
+    @if($consultations->isEmpty())
+        <div class="glass-card">
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-comment-dots"></i></div>
+                <h5>Belum Ada Konsultasi</h5>
+                <p>Mulai konsultasi dengan service advisor kami untuk informasi seputar servis kendaraan.</p>
+                <a href="{{ route('consultations.create') }}" class="btn-theme">
+                    <i class="fas fa-comment-medical"></i> Konsultasi Sekarang
+                </a>
+            </div>
+        </div>
+    @else
+        <div class="row g-4">
+            @foreach($consultations as $consultation)
+                <div class="col-md-6">
+                    <a href="{{ route('consultations.show', $consultation) }}" class="d-block h-100">
+                        <div class="vehicle-card">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="vc-icon" style="margin-bottom:0;">
+                                        <i class="fas fa-comment-dots"></i>
+                                    </div>
+                                    <div>
+                                        <h5 style="margin-bottom:0;">{{ $consultation->subject }}</h5>
+                                        <small class="cell-label">
+                                            <i class="fas fa-clock me-1"></i>{{ $consultation->created_at->diffForHumans() }}
+                                        </small>
+                                    </div>
                                 </div>
-                                <span class="px-2 py-1 rounded-full text-xs font-semibold
-                                    @if($consultation->status == 'open') bg-green-100 text-green-800
-                                    @elseif($consultation->status == 'waiting') bg-yellow-100 text-yellow-800
-                                    @else bg-gray-100 text-gray-800 @endif">
-                                    {{ ucfirst($consultation->status) }}
+                                <span class="badge-status badge-{{ $consultation->status }}">
+                                    <span class="dot"></span>{{ ucfirst($consultation->status) }}
                                 </span>
                             </div>
-                            <div class="mt-4">
-                                <a href="{{ route('consultations.show', $consultation) }}" class="text-purple-600 hover:text-purple-900">
-                                    <i class="fas fa-eye"></i> Lihat Detail
-                                </a>
+
+                            <div class="vc-spec">
+                                <div>
+                                    <div class="spec-label">Total Pesan</div>
+                                    <div class="spec-value">{{ $consultation->messages->count() }} pesan</div>
+                                </div>
+                                <div>
+                                    <div class="spec-label">Terakhir Diperbarui</div>
+                                    <div class="spec-value">{{ $consultation->updated_at->diffForHumans() }}</div>
+                                </div>
+                            </div>
+
+                            <div class="vc-actions">
+                                <span class="btn-ghost" style="padding:8px 18px; font-size:.78rem; margin-left:auto;">
+                                    Lihat Detail <i class="fas fa-arrow-right ms-1"></i>
+                                </span>
                             </div>
                         </div>
-                    @endforeach
+                    </a>
                 </div>
-            @endif
-
+            @endforeach
         </div>
-    </div>
-</x-app-layout>
+    @endif
+@endsection

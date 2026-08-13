@@ -328,6 +328,9 @@
                 color:var(--text-muted); font-weight:700; padding:0 20px; margin:20px 0 10px;
             }
 
+            /* Hide Alpine elements before init */
+            [x-cloak] { display:none !important; }
+
             /* Responsive helper */
             @media (max-width:640px) {
                 .panel-p { padding:20px; }

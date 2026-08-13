@@ -1,94 +1,122 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Progress Servis') }}
-        </h2>
-    </x-slot>
+@extends('User.layouts.app')
 
-    <div class="py-12">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+@section('content')
+    @php $pageTitle = 'Progress Servis'; @endphp
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-4">
-                <div class="p-6">
+    <div class="page-header">
+        <div class="page-title">
+            <div class="title-icon"><i class="fas fa-chart-simple"></i></div>
+            <div>
+                Progress Servis
+                <small class="booking-id">#{{ str_pad($booking->id, 4, '0', STR_PAD_LEFT) }}</small>
+            </div>
+        </div>
+        <a href="{{ route('booking.history') }}" class="btn-ghost">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
+    </div>
 
-                    <!-- Detail Booking -->
-                    <h4 class="text-lg font-bold mb-4">Detail Booking</h4>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <p class="text-sm text-gray-500">Layanan</p>
-                            <p class="font-semibold">{{ $booking->service->service_name }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Kendaraan</p>
-                            <p class="font-semibold">{{ $booking->vehicle->brand }} {{ $booking->vehicle->model }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Tanggal Servis</p>
-                            <p class="font-semibold">{{ $booking->service_date->format('d/m/Y') }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Status</p>
-                            <span class="px-2 py-1 rounded-full text-xs font-semibold
-                                @if($booking->status == 'pending') bg-yellow-100 text-yellow-800
-                                @elseif($booking->status == 'confirmed') bg-blue-100 text-blue-800
-                                @elseif($booking->status == 'in_progress') bg-purple-100 text-purple-800
-                                @elseif($booking->status == 'completed') bg-green-100 text-green-800
-                                @else bg-red-100 text-red-800 @endif">
-                                {{ ucfirst(str_replace('_', ' ', $booking->status)) }}
-                            </span>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Antrean</p>
-                            <p class="font-semibold">{{ $booking->queue_number ?? 'Belum ditentukan' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Estimasi Biaya</p>
-                            <p class="font-semibold">Rp {{ number_format($booking->estimated_cost ?? 0, 0, ',', '.') }}</p>
-                        </div>
+    @if(session('success'))
+        <div class="alert-theme">
+            <i class="fas fa-circle-check"></i>{{ session('success') }}
+        </div>
+    @endif
+
+    <div class="row g-4">
+        <!-- Detail Booking -->
+        <div class="col-lg-5">
+            <div class="glass-card mb-4">
+                <h4 class="card-title"><i class="fas fa-receipt me-2 text-gradient"></i>Detail Booking</h4>
+                <p class="card-sub">Informasi lengkap booking Anda</p>
+
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <span class="booking-id">#{{ str_pad($booking->id, 4, '0', STR_PAD_LEFT) }}</span>
+                    <span class="badge-status badge-{{ $booking->status }}">
+                        <span class="dot"></span>{{ ucfirst(str_replace('_', ' ', $booking->status)) }}
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="theme-table">
+                        <tbody>
+                            <tr>
+                                <td class="cell-label" style="width:45%;">Layanan</td>
+                                <td class="fw-semibold">{{ $booking->service->service_name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="cell-label">Kendaraan</td>
+                                <td class="fw-semibold">{{ $booking->vehicle->brand }} {{ $booking->vehicle->model }}</td>
+                            </tr>
+                            <tr>
+                                <td class="cell-label">Plat Nomor</td>
+                                <td class="fw-semibold">{{ $booking->vehicle->plate_number }}</td>
+                            </tr>
+                            <tr>
+                                <td class="cell-label">Tanggal Servis</td>
+                                <td class="fw-semibold">{{ $booking->service_date->format('d/m/Y') }} • {{ $booking->service_time }}</td>
+                            </tr>
+                            <tr>
+                                <td class="cell-label">Antrean</td>
+                                <td class="fw-semibold">{{ $booking->queue_number ?? 'Belum ditentukan' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="cell-label">Estimasi Biaya</td>
+                                <td class="fw-semibold text-gradient">Rp {{ number_format($booking->estimated_cost ?? 0, 0, ',', '.') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="cell-label">Keluhan</td>
+                                <td class="fw-semibold">{{ $booking->keluhan }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                @if($booking->foto_keluhan)
+                    <div class="mt-4">
+                        <div class="form-label">Foto Keluhan</div>
+                        <img src="{{ Storage::url($booking->foto_keluhan) }}"
+                             class="rounded-4 border" style="border-color:var(--dark-border)!important; max-height:220px; width:100%; object-fit:cover;" alt="Foto Keluhan">
                     </div>
-
-                    @if($booking->foto_keluhan)
-                        <div class="mt-4">
-                            <p class="text-sm text-gray-500">Foto Keluhan</p>
-                            <img src="{{ Storage::url($booking->foto_keluhan) }}" class="w-48 h-48 object-cover rounded-lg mt-1">
-                        </div>
-                    @endif
-
-                </div>
+                @endif
             </div>
+        </div>
 
-            <!-- Progress Timeline -->
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <h4 class="text-lg font-bold mb-4">Timeline Progress</h4>
+        <!-- Timeline -->
+        <div class="col-lg-7">
+            <div class="glass-card">
+                <h4 class="card-title"><i class="fas fa-route me-2 text-gradient"></i>Timeline Progress</h4>
+                <p class="card-sub">Perkembangan pengerjaan servis kendaraan Anda</p>
 
-                    @if($progress->isEmpty())
-                        <p class="text-gray-500 text-center py-4">Belum ada update progress</p>
-                    @else
-                        <div class="space-y-4">
-                            @foreach($progress as $item)
-                                <div class="flex gap-4 items-start">
-                                    <div class="w-3 h-3 bg-purple-600 rounded-full mt-2"></div>
-                                    <div>
-                                        <p class="font-semibold">{{ ucfirst(str_replace('_', ' ', $item->status)) }}</p>
-                                        <p class="text-sm text-gray-500">{{ $item->created_at->format('d/m/Y H:i') }}</p>
-                                        @if($item->description)
-                                            <p class="text-sm text-gray-600 mt-1">{{ $item->description }}</p>
-                                        @endif
-                                    </div>
+                @if($progress->isEmpty())
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-hourglass-half"></i></div>
+                        <h5>Belum Ada Update</h5>
+                        <p>Admin akan memberikan update progress servis Anda di sini.</p>
+                        <span class="badge-status badge-pending">
+                            <span class="dot"></span>Menunggu Konfirmasi
+                        </span>
+                    </div>
+                @else
+                    <div class="timeline">
+                        @foreach($progress as $item)
+                            <div class="timeline-item">
+                                <div class="tl-dot"></div>
+                                <h6>
+                                    <span class="badge-status badge-{{ $item->status }}" style="padding:4px 12px;">
+                                        <span class="dot"></span>{{ ucfirst(str_replace('_', ' ', $item->status)) }}
+                                    </span>
+                                </h6>
+                                <div class="tl-time">
+                                    <i class="fas fa-clock me-1"></i>{{ $item->created_at->format('d/m/Y H:i') }}
                                 </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
+                                @if($item->description)
+                                    <p>{{ $item->description }}</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-
-            <div class="mt-4">
-                <a href="{{ route('booking.history') }}" class="text-purple-600 hover:text-purple-900">
-                    <i class="fas fa-arrow-left"></i> Kembali ke Riwayat
-                </a>
-            </div>
-
         </div>
     </div>
-</x-app-layout>
+@endsection

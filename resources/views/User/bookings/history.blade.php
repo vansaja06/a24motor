@@ -1,76 +1,87 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-                {{ __('Riwayat Booking') }}
-            </h2>
-            <a href="{{ route('booking.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg">
-                + Booking Baru
-            </a>
+@extends('User.layouts.app')
+
+@section('content')
+    @php $pageTitle = 'Riwayat Booking'; @endphp
+
+    <div class="page-header">
+        <div class="page-title">
+            <div class="title-icon"><i class="fas fa-clock-rotate-left"></i></div>
+            <div>
+                Riwayat Booking
+                <small>Semua booking servis Anda</small>
+            </div>
         </div>
-    </x-slot>
+        <a href="{{ route('booking.create') }}" class="btn-theme">
+            <i class="fas fa-plus"></i> Booking Baru
+        </a>
+    </div>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    @if(session('success'))
+        <div class="alert-theme">
+            <i class="fas fa-circle-check"></i>{{ session('success') }}
+        </div>
+    @endif
 
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="text-xs uppercase bg-gray-50 dark:bg-gray-700">
-                                <tr>
-                                    <th class="px-4 py-3">Tanggal</th>
-                                    <th class="px-4 py-3">Layanan</th>
-                                    <th class="px-4 py-3">Kendaraan</th>
-                                    <th class="px-4 py-3">Status</th>
-                                    <th class="px-4 py-3">Biaya</th>
-                                    <th class="px-4 py-3">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($bookings as $booking)
-                                    <tr class="border-b dark:border-gray-700">
-                                        <td class="px-4 py-3">{{ $booking->service_date->format('d/m/Y') }}</td>
-                                        <td class="px-4 py-3">{{ $booking->service->service_name }}</td>
-                                        <td class="px-4 py-3">{{ $booking->vehicle->brand }} {{ $booking->vehicle->model }}</td>
-                                        <td class="px-4 py-3">
-                                            <span class="px-2 py-1 rounded-full text-xs font-semibold
-                                                @if($booking->status == 'pending') bg-yellow-100 text-yellow-800
-                                                @elseif($booking->status == 'confirmed') bg-blue-100 text-blue-800
-                                                @elseif($booking->status == 'in_progress') bg-purple-100 text-purple-800
-                                                @elseif($booking->status == 'completed') bg-green-100 text-green-800
-                                                @else bg-red-100 text-red-800 @endif">
-                                                {{ ucfirst(str_replace('_', ' ', $booking->status)) }}
-                                            </span>
-                                        </td>
-                                        <td class="px-4 py-3">Rp {{ number_format($booking->estimated_cost ?? 0, 0, ',', '.') }}</td>
-                                        <td class="px-4 py-3">
-                                            <a href="{{ route('booking.progress', $booking) }}" class="text-purple-600 hover:text-purple-900">
-                                                <i class="fas fa-eye"></i> Detail
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="px-4 py-3 text-center text-gray-500">Belum ada booking</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="mt-4">
-                        {{ $bookings->links() }}
-                    </div>
-                </div>
+    <div class="glass-card">
+        @if($bookings->isEmpty())
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fas fa-calendar-xmark"></i></div>
+                <h5>Belum Ada Booking</h5>
+                <p>Anda belum memiliki riwayat booking. Buat booking servis pertama Anda sekarang.</p>
+                <a href="{{ route('booking.create') }}" class="btn-theme">
+                    <i class="fas fa-calendar-plus"></i> Booking Sekarang
+                </a>
+            </div>
+        @else
+            <div class="table-responsive">
+                <table class="theme-table">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Tanggal</th>
+                            <th>Layanan</th>
+                            <th>Kendaraan</th>
+                            <th>Status</th>
+                            <th>Biaya</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($bookings as $booking)
+                            <tr>
+                                <td>
+                                    <span class="booking-id">#{{ str_pad($booking->id, 4, '0', STR_PAD_LEFT) }}</span>
+                                    <div class="cell-label">{{ $booking->service_time }}</div>
+                                </td>
+                                <td>{{ $booking->service_date->format('d/m/Y') }}</td>
+                                <td>{{ $booking->service->service_name }}</td>
+                                <td>{{ $booking->vehicle->brand }} {{ $booking->vehicle->model }}</td>
+                                <td>
+                                    <span class="badge-status badge-{{ $booking->status }}">
+                                        <span class="dot"></span>{{ ucfirst(str_replace('_', ' ', $booking->status)) }}
+                                    </span>
+                                </td>
+                                <td>Rp {{ number_format($booking->estimated_cost ?? 0, 0, ',', '.') }}</td>
+                                <td>
+                                    <a href="{{ route('booking.progress', $booking) }}" class="btn-ghost" style="padding:8px 16px; font-size:.78rem;">
+                                        <i class="fas fa-eye"></i> Detail
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">Belum ada booking</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
 
-        </div>
+            @if($bookings->hasPages())
+                <div class="d-flex justify-content-center mt-4">
+                    {{ $bookings->links() }}
+                </div>
+            @endif
+        @endif
     </div>
-</x-app-layout>
+@endsection

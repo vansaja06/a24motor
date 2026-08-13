@@ -49,8 +49,9 @@ class BookingController extends Controller
     public function updateProgress(Request $request, Booking $booking)
     {
         $request->validate([
-            'status' => 'required|in:pending,on_progress,checking,repairing,cleaning,done,ready',
+            'status' => 'required|in:pending,on_progress,checking,repairing,cleaning,done',
             'description' => 'nullable|string',
+            'actual_cost' => 'nullable|numeric|min:0',
         ]);
 
         ServiceProgress::create([
@@ -68,10 +69,18 @@ class BookingController extends Controller
             'repairing' => 'in_progress',
             'cleaning' => 'in_progress',
             'done' => 'completed',
-            'ready' => 'completed',
         ];
 
-        $booking->update(['status' => $statusMap[$request->status] ?? 'in_progress']);
+        $update = ['status' => $statusMap[$request->status] ?? 'in_progress'];
+
+        // Saat servis selesai, catat biaya aktual -> pendapatan di admin panel auto terupdate
+        if ($request->status === 'done') {
+            $update['actual_cost'] = $request->filled('actual_cost')
+                ? $request->actual_cost
+                : $booking->service->price;
+        }
+
+        $booking->update($update);
 
         return redirect()->back()->with('success', 'Progress berhasil diupdate!');
     }

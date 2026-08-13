@@ -34,6 +34,15 @@ class QueueController extends Controller
 
         $queue->update(['status' => $request->status]);
 
+        $statusMap = [
+            'waiting' => 'confirmed',
+            'called' => 'in_progress',
+            'served' => 'completed',
+            'skipped' => 'confirmed',
+        ];
+
+        $booking->update(['status' => $statusMap[$request->status] ?? $booking->status]);
+
         return redirect()->back()->with('success', 'Status antrean berhasil diperbarui.');
     }
 }

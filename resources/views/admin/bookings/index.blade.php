@@ -48,9 +48,26 @@
                                 </span>
                             </td>
                             <td>
-                                <a href="{{ route('admin.bookings.show', $booking) }}" class="icon-btn">
-                                    <i class="fa-solid fa-eye"></i>
-                                </a>
+                                <div class="flex items-center gap-1.5">
+                                    <a href="{{ route('admin.bookings.show', $booking) }}" class="icon-btn" title="Detail">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    @if($booking->status == 'pending')
+                                        <form action="{{ route('admin.bookings.confirm', $booking) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="icon-btn success" title="Terima">
+                                                <i class="fa-solid fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('admin.bookings.reject', $booking) }}" method="POST" class="inline"
+                                              onsubmit="return confirm('Yakin tolak booking ini?')">
+                                            @csrf
+                                            <button type="submit" class="icon-btn danger" title="Tolak">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
