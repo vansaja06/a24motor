@@ -75,7 +75,7 @@
                     <div class="mt-4">
                         <div class="form-label">Foto Keluhan</div>
                         <img src="{{ Storage::url($booking->foto_keluhan) }}"
-                             class="rounded-4 border" style="border-color:var(--dark-border)!important; max-height:220px; width:100%; object-fit:cover;" alt="Foto Keluhan">
+                             class="rounded-4 border img-hover" style="border-color:var(--dark-border)!important; max-height:220px; width:100%; object-fit:cover;" alt="Foto Keluhan">
                     </div>
                 @endif
             </div>

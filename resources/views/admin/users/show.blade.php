@@ -73,7 +73,7 @@
                 </h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     @forelse($user->vehicles as $vehicle)
-                        <div class="p-4 rounded-2xl glass">
+                        <div class="p-4 rounded-2xl glass list-item">
                             <p class="font-semibold text-main">{{ $vehicle->brand }} {{ $vehicle->model }}</p>
                             <p class="text-xs text-sub">{{ $vehicle->year }} • {{ $vehicle->color }}</p>
                             <span class="inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-semibold" style="background:rgba(59,130,246,.12);color:#60a5fa;">

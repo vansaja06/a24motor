@@ -104,7 +104,7 @@
             </div>
             <div class="space-y-3">
                 @forelse($today_queue as $queue)
-                    <div class="flex items-center gap-3 p-3 rounded-2xl glass">
+                    <div class="flex items-center gap-3 p-3 rounded-2xl glass list-item">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm grad-orbitron" style="background:var(--gradient-primary);color:#fff;box-shadow:0 0 24px rgba(124,58,237,.35);">
                             {{ $queue->queue_number ?? '?' }}
                         </div>
@@ -180,7 +180,7 @@
             <h4 class="panel-title mb-5"><i class="fa-solid fa-star" style="color:#fbbf24;"></i>Ulasan Terbaru</h4>
             <div class="space-y-4">
                 @forelse($recent_reviews as $review)
-                    <div class="p-4 rounded-2xl glass">
+                    <div class="p-4 rounded-2xl glass list-item">
                         <div class="flex items-center justify-between mb-1">
                             <p class="text-sm font-semibold text-main">{{ $review->user->name }}</p>
                             <span class="text-xs" style="color:#fbbf24;">
